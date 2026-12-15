@@ -1,11 +1,13 @@
 import type { CSSProperties } from 'react';
-import { DocIcon, SearchIcon } from './Icons';
+import { DocIcon, PeopleIcon, SearchIcon } from './Icons';
 
 /** ⋯ 選單裡的「每週分析」連結（Google 文件的指定分頁） */
 export const DOC_URL = 'https://docs.google.com/document/d/1tcZFojF_6YO4GKTBErNTSWddrDDbby4YrDJbmFV05OU/edit?tab=t.443g4imc1k77';
 
 interface Props {
   onSearch: () => void;
+  onKmt: () => void;
+  onDpp: () => void;
   onClose: () => void;
 }
 
@@ -25,7 +27,7 @@ const LEGEND: [CSSProperties, string][] = [
   [{ height: 12, background: MAIN + '24', borderRadius: 3, ...FADE }, '橫跨大半區間的大致事件'],
 ];
 
-export function OptionsMenu({ onSearch, onClose }: Props) {
+export function OptionsMenu({ onSearch, onKmt, onDpp, onClose }: Props) {
   return (
     <>
       <div className="click-away" onClick={onClose} />
@@ -48,6 +50,14 @@ export function OptionsMenu({ onSearch, onClose }: Props) {
         <button className="menu-row" onClick={onSearch}>
           <SearchIcon />
           搜尋事件
+        </button>
+        <button className="menu-row" onClick={onKmt}>
+          <PeopleIcon />
+          國民黨派系
+        </button>
+        <button className="menu-row" onClick={onDpp}>
+          <PeopleIcon />
+          民進黨派系
         </button>
         <a className="menu-row" href={DOC_URL} target="_blank" rel="noopener noreferrer" onClick={onClose}>
           <DocIcon />

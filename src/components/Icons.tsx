@@ -63,6 +63,15 @@ export const FilterIcon = ({ filled = false }: { filled?: boolean }) => (
     <path d="M4 5h16l-6 7.5V19l-4-2v-4.5z" />
   </svg>
 );
+/** 派系：三個人 */
+export const PeopleIcon = () => (
+  <svg width={18} height={18} strokeWidth={2} {...base}>
+    <circle cx="12" cy="7" r="3" />
+    <circle cx="5" cy="10" r="2.2" />
+    <circle cx="19" cy="10" r="2.2" />
+    <path d="M7 20a5 5 0 0 1 10 0M1.5 19a3.5 3.5 0 0 1 5-3.2M22.5 19a3.5 3.5 0 0 0-5-3.2" />
+  </svg>
+);
 export const DocIcon = () => (
   <svg width={18} height={18} strokeWidth={2} {...base}>
     <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />

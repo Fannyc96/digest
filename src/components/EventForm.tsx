@@ -66,6 +66,7 @@ export function EventForm({ mode, initial, busy, onSave, onClose }: Props) {
 
   return (
     <Sheet
+      closeOnBackdrop={false}
       label={HEADINGS[mode]}
       head={<h2 style={{ fontSize: 18 }}>{HEADINGS[mode]}</h2>}
       headBorder

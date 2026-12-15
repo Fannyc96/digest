@@ -5,6 +5,8 @@ import { DatePicker } from './components/DatePicker';
 import { EventDetail } from './components/EventDetail';
 import { EventForm, type FormMode } from './components/EventForm';
 import { EventList } from './components/EventList';
+import { FactionPage } from './components/FactionPage';
+import { DppPage } from './components/DppPage';
 import { OptionsMenu } from './components/OptionsMenu';
 import { ReviewPage } from './components/ReviewPage';
 import { SearchSheet } from './components/SearchSheet';
@@ -37,7 +39,8 @@ export function App() {
   const today = todayIso();
   const { events, pending, loading, error, reload } = useEvents();
 
-  const [tab, setTab] = useState<'timeline' | 'review'>('timeline');
+  /** factions＝國民黨派系、dpp＝民進黨派系（兩個分頁完全分開） */
+  const [tab, setTab] = useState<'timeline' | 'review' | 'factions' | 'dpp'>('timeline');
   const [scale, setScale] = useState<Scale>('month');
   const [anchor, setAnchor] = useState(today);
   const [onlyImportant, setOnlyImportant] = useState(false);
@@ -205,7 +208,8 @@ export function App() {
         </div>
       ) : null}
 
-      <AddButton onClick={() => openForm('add', emptyForm(today))} />
+      {/* 派系頁有自己的 ＋（新增派系事件），時間軸的 ＋ 會疊在它上面，所以要藏起來 */}
+      {tab !== 'factions' && tab !== 'dpp' && <AddButton onClick={() => openForm('add', emptyForm(today))} />}
 
       {popover === 'picker' && (
         <DatePicker
@@ -224,6 +228,14 @@ export function App() {
           onSearch={() => {
             setPopover(null);
             setSearchOpen(true);
+          }}
+          onKmt={() => {
+            setPopover(null);
+            setTab('factions');
+          }}
+          onDpp={() => {
+            setPopover(null);
+            setTab('dpp');
           }}
           onClose={closePopover}
         />
@@ -245,6 +257,11 @@ export function App() {
           <AddButton onClick={() => openForm('add', emptyForm(today))} />
         </>
       )}
+
+      {tab === 'factions' && (
+        <FactionPage today={today} onBack={() => setTab('timeline')} flash={flash} />
+      )}
+      {tab === 'dpp' && <DppPage today={today} onBack={() => setTab('timeline')} flash={flash} />}
 
       {searchOpen && (
         <SearchSheet

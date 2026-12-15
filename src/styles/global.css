@@ -1,5 +1,6 @@
 /* 色票：SPEC 第 3 節（nipponcolors.com）。分類色在 src/lib/categories.ts。 */
 :root {
+  --fac-bg: #f3f5f7; /* 派系分頁的冷色底（使用者決定，時間軸仍用白練） */
   --ink: #1c1c1c; /* 墨：文字 */
   --ink-2: #656765; /* 鈍：次要文字 */
   --ink-3: #434343; /* 原型中的標籤／說明文字 */
@@ -1176,6 +1177,7 @@ a:focus-visible {
 }
 .confirm p {
   margin: 0;
+  white-space: pre-line;
   font-size: 16px;
   line-height: 1.5;
   word-break: break-word;
@@ -1234,4 +1236,847 @@ a:focus-visible {
   .card-date {
     display: inline;
   }
+}
+
+/* ---------- 派系分頁（FactionPage、PersonView） ---------- */
+.fac-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: var(--fac-bg);
+  display: flex;
+  flex-direction: column;
+}
+.fac-content {
+  padding: 16px 16px 96px; /* 底部留給 ＋ */
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+.fac-muted {
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+.fac-bar-btn {
+  height: 38px;
+  padding: 0 12px;
+  font-size: 14px;
+  border-radius: 10px;
+  flex: none;
+}
+.fac-text-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--primary);
+  cursor: pointer;
+}
+.fac-seg {
+  display: flex;
+  background: #ecebe4;
+  border-radius: 10px;
+  padding: 3px;
+}
+.fac-seg button {
+  flex: 1;
+  height: 38px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+.fac-seg button[aria-selected='true'] {
+  background: var(--primary);
+  color: var(--card);
+  font-weight: 700;
+}
+.fac-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink-2);
+}
+.fac-search input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  outline: none;
+}
+.fac-tag-filter {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fac-tag-filter .chip {
+  min-height: 34px;
+  flex: none;
+  font-size: 13px;
+}
+.fac-list {
+  display: flex;
+  flex-direction: column;
+}
+.fac-person-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 2px;
+  border: none;
+  border-top: 1px solid #e4e2da;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  color: var(--ink);
+  cursor: pointer;
+}
+.fac-person-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.fac-person-row-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+.fac-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.fac-tag {
+  font-size: 12px;
+  line-height: 1.3;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #e7eeee;
+  color: #3a5457;
+}
+.fac-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fac-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fac-card h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fac-note {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-line;
+}
+.fac-person-name {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.fac-section-title {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+/* 事件 */
+.fac-event {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.fac-event-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fac-event-date {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.fac-event-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-3);
+  white-space: pre-line;
+}
+/* 傾向：正向藍、負向橘、未明／單人灰（明度也不同，不只靠色相） */
+.fac-rel {
+  font-size: 13px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-wrap: wrap;
+}
+.pol-positive {
+  background: #dcebf2;
+  color: #004a63;
+}
+.pol-negative {
+  background: #f6e6d2;
+  color: #6e400c;
+}
+.pol-unclear {
+  background: #ecebe4;
+  color: var(--ink-3);
+}
+.fac-name-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.fac-source {
+  font-size: 12px;
+  color: var(--primary);
+  word-break: break-all;
+}
+
+/* 表單 */
+.fac-date-url {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 12px;
+}
+.fac-rel-edit {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 400;
+}
+.fac-rel-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.fac-rel-row > .fac-picker {
+  flex: 1;
+  min-width: 0;
+}
+.fac-rel-label {
+  flex: none;
+  width: 22px;
+  line-height: 44px;
+  text-align: center;
+  color: var(--ink-2);
+}
+.fac-rel-remove {
+  flex: none;
+  width: 36px;
+  height: 44px;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fac-picked-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.fac-picked {
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px 0 10px;
+  border: 1px solid var(--primary);
+  border-radius: 18px;
+  background: var(--card);
+  font-size: 14px;
+  font-weight: 700;
+}
+.fac-picked button {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.fac-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fac-picker-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
+  overflow: hidden;
+}
+.fac-picker-list button {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: none;
+  border-top: 1px solid #e4e2da;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+}
+.fac-picker-list button:first-child {
+  border-top: none;
+}
+.fac-picker-list .fac-picker-new {
+  color: var(--primary);
+  font-weight: 700;
+}
+.fac-add-rel {
+  height: 42px;
+  border: 1px dashed var(--primary);
+  border-radius: 12px;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--primary);
+  cursor: pointer;
+}
+.fac-tag-chip {
+  min-height: 34px;
+  font-size: 13px;
+}
+.pol-chip-positive[aria-pressed='true'] {
+  background: #006284;
+  border-color: #006284;
+}
+.pol-chip-negative[aria-pressed='true'] {
+  background: #a0601a;
+  border-color: #a0601a;
+}
+.pol-chip-unclear[aria-pressed='true'] {
+  background: var(--ink-2);
+  border-color: var(--ink-2);
+}
+
+/* 派系：事件摘要、經歷、關係圖 */
+.fac-rels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.fac-rels .fac-rel {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0;
+  border-radius: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.fac-pol {
+  flex: none;
+  font-size: 12px;
+  line-height: 1;
+  padding: 4px 7px;
+  margin-top: 2px;
+  border-radius: 6px;
+  font-weight: 700;
+}
+.fac-pol.pol-negative {
+  border: 1px dashed #c7802d;
+}
+.fac-rel-text b {
+  font-weight: 700;
+}
+.fac-rel-detail {
+  margin-left: 6px;
+  color: var(--ink-3);
+}
+.fac-career {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.fac-career li {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+}
+.fac-career-period {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+.fac-graph-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.fac-small-chip {
+  min-height: 34px;
+  font-size: 13px;
+}
+.fac-graph {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  max-height: 70vh;
+}
+.fac-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.fac-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 人物頁的陣營 */
+.fac-camp-line {
+  margin: 6px 0 0;
+  font-size: 14px;
+}
+
+/* 人物重要性 */
+.fac-tier {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  vertical-align: middle;
+}
+.fac-tier-1 {
+  background: var(--primary);
+  color: #fff;
+}
+.fac-tier-2 {
+  border: 1px solid var(--primary);
+  color: var(--primary);
+}
+.fac-tier-3,
+.fac-tier-4 {
+  border: 1px solid var(--line);
+  color: var(--ink-3);
+}
+
+/* 人物卡（人物列表依重要性分三區；每張卡長得一樣：淡底色＋右上角陣營標籤） */
+.fac-tier-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fac-pcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.fac-pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+  height: 92px;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(20, 32, 44, 0.08), 0 3px 8px rgba(20, 32, 44, 0.08);
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.fac-pcard:active {
+  filter: brightness(0.97);
+}
+.fac-pcard > span {
+  max-width: 100%;
+}
+.fac-pcard-chip {
+  position: absolute;
+  top: 9px;
+  right: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+}
+.fac-pcard-name {
+  font-weight: 700;
+  font-size: 16px;
+  padding-right: 52px; /* 讓出右上角標籤 */
+  box-sizing: border-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fac-pcard-role {
+  font-size: 12px;
+  color: #5c6670;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fac-pcard-tags {
+  display: flex;
+  flex-wrap: wrap; /* 放不下的標籤整個換到被隱藏的第二行，不會被切一半 */
+  gap: 4px;
+  height: 20px;
+  overflow: hidden;
+}
+.fac-pcard-tags .fac-tag {
+  flex: none;
+  font-size: 11px;
+  padding: 2px 6px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(58, 84, 87, 0.15);
+}
+
+/* 派系分頁：底部標題列用白色（不用白練） */
+.fac-layer .review-bar {
+  background: #fff;
+}
+
+/* 人物卡拖曳排序 */
+.fac-tier-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.fac-pcard-slot {
+  display: flex;
+  min-width: 0;
+  border-radius: 10px;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fac-pcard-slot > .fac-pcard {
+  flex: 1;
+  min-width: 0;
+}
+.fac-pcard-slot.is-dragged {
+  position: relative;
+  z-index: 5;
+  box-shadow: 0 8px 24px rgba(20, 32, 44, 0.22);
+}
+/* 插入線：畫在兩張卡之間的空隙正中（gap 10px） */
+.fac-pcard-slot {
+  position: relative;
+}
+.fac-pcard-slot.drop-before::before,
+.fac-pcard-slot.drop-after::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--primary);
+  pointer-events: none;
+  z-index: 6; /* 在被拖的卡（z-index 5）之上 */
+}
+.fac-pcard-slot.drop-before::before {
+  left: -7px;
+}
+.fac-pcard-slot.drop-after::after {
+  right: -7px;
+}
+
+/* 民進黨派系：人物頁依派系分區（區塊上緣是派系色），派系內再分層 */
+.fac-faction-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 3px solid var(--line);
+}
+.fac-faction-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+.fac-faction-title .fac-muted {
+  font-size: 13px;
+  font-weight: 400;
+}
+.fac-faction-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.fac-subtier-title {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #656765;
+}
+.fac-faction-chip {
+  border-width: 1.5px;
+  border-style: solid;
+}
+.fac-faction-badge {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+/* 關係圖（Cytoscape） */
+.fac-graph {
+  position: relative;
+  overflow: hidden;
+  max-height: none;
+}
+.fac-cy {
+  width: 100%;
+  height: clamp(420px, 62vh, 640px);
+}
+.fac-cy-fit {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.fac-cy-info {
+  position: absolute;
+  left: 8px;
+  right: 72px;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 8px 8px 14px;
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  font-size: 14px;
+}
+.fac-cy-open {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 17px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fac-pboard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.fac-pcard-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+  border: 2px dashed var(--line);
+  border-radius: 10px;
+  color: var(--ink-3);
+  font-size: 14px;
+}
+.fac-pcard-empty.is-target {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* 派系是 Claude 自動寫入、尚未確認的標記（人物卡標籤內、人物頁、表單） */
+.fac-auto-mark {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 4px;
+  border: 1px dashed currentColor;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  vertical-align: 1px;
+  opacity: 0.9;
+}
+.fac-auto-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.fac-auto-row .fac-auto-mark {
+  color: var(--primary);
+}
+.fac-auto-confirm {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+/* 民進黨事件：一句話摘要＋相關人物 */
+.fac-event-summary {
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.fac-event-people {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #656765;
+}
+
+/* 派系旁的「親賴？／非賴？」（使用者的判斷） */
+.fac-lai {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid #a8aaa6;
+  border-radius: 4px;
+  background: #fff;
+  color: #3a3a3a;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+  vertical-align: 2px;
+}
+
+/* 民進黨派系頁：人物表的派系標題可點；派系頁標題；事件卡上的派系小標籤 */
+.fac-faction-open {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.fac-faction-more {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary);
+}
+button.fac-faction-badge {
+  font-family: inherit;
+  cursor: pointer;
+}
+.fac-faction-page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 3px solid var(--line);
+  font-size: 22px;
+  font-weight: 800;
+}
+.fac-event-factions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.fac-event-faction {
+  padding: 0 6px;
+  border: 1px solid;
+  border-radius: 4px;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 18px;
+}
+.fac-event-owner {
+  border-color: var(--line);
+  color: #3a3a3a;
+}
+.fac-select {
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--ink);
+  background: var(--card);
+  width: 100%;
 }
