@@ -49,7 +49,7 @@ export function DppFactionView({ faction, people, peopleById, events, renderCard
               <h3 className="fac-subtier-title">
                 {TIER_NAMES[tier]}（{list.length}）
               </h3>
-              <div className="fac-pcards">
+              <div className="fac-pcards dpp-pcards">
                 {list.map((p) => (
                   <div key={p.id} className="fac-pcard-slot">
                     {renderCard(p, { dragging: false, onClick: () => onOpenPerson(p.id) })}

@@ -145,7 +145,7 @@ export function DppPage({ today, onBack, flash }: Props) {
       : { background: '#F3F4F5', color: '#656765', border: '1px dashed #A8AAA6' };
     return (
       <button type="button" className="fac-pcard" style={{ background: f.tint }} onClick={onClick}>
-        <span className="fac-pcard-chip" style={chip}>
+        <span className={`fac-pcard-chip${p.faction_auto ? ' is-auto' : ''}`} style={chip}>
           {p.faction_auto && (
             <span className="fac-auto-mark" title="派系是自動寫入的，尚未確認">
               自動

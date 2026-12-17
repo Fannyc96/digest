@@ -230,7 +230,7 @@ export function DppCardGrid({ groups, reorderable, renderCard, onOpen, onReorder
                 拖到這裡
               </div>
             ) : (
-              <div className="fac-pcards">
+              <div className="fac-pcards dpp-pcards">
                 {list.map((p, i) => {
                   const isDragged = drag?.group === gi && drag.index === i;
                   const mark = spot && spot.group === gi && spot.index === i ? ` drop-${spot.side}` : '';
