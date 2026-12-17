@@ -36,11 +36,13 @@ import { DppEventForm } from './DppEventForm';
 import { DppFactionView } from './DppFactionView';
 import { DppPersonForm } from './DppPersonForm';
 import { DppPersonView } from './DppPersonView';
-import { Plus, SearchIcon, TimelineIcon } from './Icons';
+import { Dots, Plus, SearchIcon } from './Icons';
+import { NavMenu, type NavTab } from './NavMenu';
 
 interface Props {
   today: string;
-  onBack: () => void;
+  /** 右下角 ⋯ 選單切換頁面 */
+  onGo: (tab: NavTab) => void;
   flash: (msg: string, ms?: number) => void;
 }
 
@@ -52,7 +54,8 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
  * 民進黨派系分頁：人物表（依派系分區、派系內分層）→ 派系頁、人物頁（新聞在這兩種頁面上）。
  * 資料表 dpp_*，和國民黨的派系分頁完全分開。新聞一律從派系頁或人物頁新增，一則只放一個頁面。
  */
-export function DppPage({ today, onBack, flash }: Props) {
+export function DppPage({ today, onGo, flash }: Props) {
+  const [navOpen, setNavOpen] = useState(false);
   const { people, events, loading, error, reload } = useDpp();
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string | null>(null);
@@ -166,8 +169,8 @@ export function DppPage({ today, onBack, flash }: Props) {
     );
   };
 
-  // 搜尋或篩選時只看得到部分人，不能拖曳排序
-  const canReorder = !query.trim() && !tag && factionFilter === undefined;
+  // 搜尋或篩選標籤時只看得到部分人，不能拖曳排序；只選派系時該派系的人都在，可以拖
+  const canReorder = !query.trim() && !tag;
   const reorder = (ids: string[]) => void run(() => setDppPersonOrder(ids), '已更新排序');
   /** 拖到另一層：group key 是「派系:層級」 */
   const moveTier = (id: string, toGroup: string, ids: string[]) => {
@@ -310,10 +313,11 @@ export function DppPage({ today, onBack, flash }: Props) {
         >
           新增人物
         </button>
-        <button className="icon-btn" aria-label="回時間軸" onClick={onBack}>
-          <TimelineIcon />
+        <button className="icon-btn" aria-label="切換頁面" aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>
+          <Dots />
         </button>
       </div>
+      {navOpen && <NavMenu current="dpp" onGo={onGo} onClose={() => setNavOpen(false)} />}
 
       {openFaction !== undefined && (
         <DppFactionView

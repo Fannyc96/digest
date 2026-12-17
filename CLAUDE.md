@@ -77,6 +77,7 @@ src/styles/global.css  所有 CSS；SPEC 第 3 節的中性色是 CSS 變數
 ## 派系分頁（國民黨）
 - 入口：⋯ 選單「國民黨派系」→ `FactionPage`（人物／事件／關係圖三個分頁、標籤篩選）→ `PersonView`（背景＝標籤＋文字、經歷、相關事件）。
 - 事件**沒有一句話摘要**：摘要就是一或多筆「誰 → 對象（傾向）細節」，箭頭兩邊都可以多人。資料表一列一對人（`normalizeEvent` 展開成「誰 × 對象」），畫面與編輯表單用 `groupRelations` 合回去。資料表的 `summary` 欄位保留舊資料但不再使用。
+- 國民黨／民進黨派系頁右下角是 ⋯（`NavMenu`）：時間軸、國民黨派系、民進黨派系（目前頁面用主色、不能點）、每週分析。頁面元件收 `onGo(tab)`。
 - 派系頁有自己的 ＋（新增派系事件）；`App.tsx` 在派系頁不顯示時間軸的 ＋（會疊在上面）。
 - 經歷 `career` 是 jsonb `[{period, title}]`，表單一行一筆「期間｜職位」（`parseCareer`／`careerText`）。
 - 關係圖 `RelationGraph`：用 **Cytoscape.js ＋ cytoscape-cola**（使用者要「像 ECharts force graph」）。可選全部／近 1 年／6 月／3 月，`graphOf` 算期間內的點與邊；起始位置用 `forceLayout`（陣營／派系定錨、同標籤相吸），再交給 cola 即時模擬（邊長：正向 70、未明 130、負向 190），拖完一個點會再鬆弛一次。點人＝只亮自己與相連的人（`.faded`），上方資訊列有「人物頁」按鈕；點空白處取消；「置中」按鈕重新 fit。不再畫模糊雲。`src/cytoscape-cola.d.ts` 是 cola 的型別宣告。

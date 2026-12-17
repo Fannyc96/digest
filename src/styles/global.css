@@ -2130,3 +2130,13 @@ button.fac-faction-badge {
     border-width: 1.5px !important;
   }
 }
+
+/* 派系頁右下角 ⋯ 選單（切換頁面）：目前所在頁面用主色標出 */
+.nav-menu .menu-row:first-child {
+  border-top: none;
+}
+.nav-menu .menu-row.is-current {
+  color: var(--primary);
+  font-weight: 700;
+  cursor: default;
+}

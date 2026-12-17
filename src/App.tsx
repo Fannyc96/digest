@@ -259,9 +259,9 @@ export function App() {
       )}
 
       {tab === 'factions' && (
-        <FactionPage today={today} onBack={() => setTab('timeline')} flash={flash} />
+        <FactionPage today={today} onGo={setTab} flash={flash} />
       )}
-      {tab === 'dpp' && <DppPage today={today} onBack={() => setTab('timeline')} flash={flash} />}
+      {tab === 'dpp' && <DppPage today={today} onGo={setTab} flash={flash} />}
 
       {searchOpen && (
         <SearchSheet

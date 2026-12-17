@@ -30,7 +30,8 @@ import type { FacEventInput, Person, PersonInput, Relation, RelationInput, TieIn
 import { ConfirmDialog } from './ConfirmDialog';
 import { FacEventFormSheet } from './FacEventFormSheet';
 import { FacEventItem } from './FacEventItem';
-import { Plus, SearchIcon, TimelineIcon } from './Icons';
+import { Dots, Plus, SearchIcon } from './Icons';
+import { NavMenu, type NavTab } from './NavMenu';
 import { PersonFormSheet } from './PersonFormSheet';
 import { PersonView } from './PersonView';
 
@@ -39,7 +40,8 @@ const RelationGraph = lazy(() => import('./RelationGraph').then((m) => ({ defaul
 
 interface Props {
   today: string;
-  onBack: () => void;
+  /** 右下角 ⋯ 選單切換頁面 */
+  onGo: (tab: NavTab) => void;
   flash: (msg: string, ms?: number) => void;
 }
 
@@ -61,7 +63,8 @@ function cardLook(s: Stance): { bg: string; chip: { background: string; color: s
 const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** 國民黨派系分頁：人物列表／事件列表／關係圖 → 人物頁；新增、編輯人物與事件。民進黨是另一個分頁（DppPage），兩邊完全分開 */
-export function FactionPage({ today, onBack, flash }: Props) {
+export function FactionPage({ today, onGo, flash }: Props) {
+  const [navOpen, setNavOpen] = useState(false);
   const { people, events, relations, ties, loading, error, reload } = useFactions();
   const [view, setView] = useState<View>('people');
   const [query, setQuery] = useState('');
@@ -347,10 +350,11 @@ export function FactionPage({ today, onBack, flash }: Props) {
         >
           新增人物
         </button>
-        <button className="icon-btn" aria-label="回時間軸" onClick={onBack}>
-          <TimelineIcon />
+        <button className="icon-btn" aria-label="切換頁面" aria-expanded={navOpen} onClick={() => setNavOpen((v) => !v)}>
+          <Dots />
         </button>
       </div>
+      {navOpen && <NavMenu current="factions" onGo={onGo} onClose={() => setNavOpen(false)} />}
 
       {current && (
         <PersonView
