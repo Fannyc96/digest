@@ -1,7 +1,8 @@
 import { DocIcon, PeopleIcon, TimelineIcon } from './Icons';
 import { DOC_URL } from './OptionsMenu';
+import type { PageTab } from '../lib/routes';
 
-export type NavTab = 'timeline' | 'factions' | 'dpp';
+export type NavTab = PageTab;
 
 interface Props {
   /** 目前所在的頁面（選單裡標成選取、不能再點） */

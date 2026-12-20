@@ -21,7 +21,9 @@ npm run search:import   # 另需 TODAY=YYYY-MM-DD
 ```
 
 ## 技術與架構
-- Vite + React 18 + TypeScript（strict），不用路由、不用狀態管理套件。`App.tsx` 用 `useState` 管所有畫面狀態。
+- Vite + React 18 + TypeScript（strict），不用路由套件、不用狀態管理套件。`App.tsx` 用 `useState` 管所有畫面狀態。
+- **網址**：時間軸 `/events/`、國民黨 `/events/kmt/`、民進黨 `/events/dpp/`（待審核、人物頁、派系頁沒有自己的網址）。清單只寫在 `src/lib/routes.ts`；`useTab` 用 History API 同步網址與分頁標題；`vite.config.ts` 的 `pagePerRoute` 在 build 時替每頁各產生一個 `index.html`，直接開網址才不會 404。
+- **圖示**：`public/favicon.png`（瀏覽器分頁，透明底）、`public/apple-touch-icon.png`（手機主畫面，深色底 紺 #0F2540）。原圖是 Flaticon 的 round-table（1535032）。
 - Supabase：前端只用 anon key，權限全靠 RLS。`src/lib/api.ts` 是唯一碰資料庫的地方；寫入成功後呼叫 `reload()` 重抓全部資料（不做樂觀更新）。
 - 部署：push 到 `main` → `.github/workflows/deploy.yml`（測試 → build → GitHub Pages）。Vite `base` 是 `/events/`。
 - 自動搜尋流程：待審核頁「立即搜尋」→ Supabase Edge Function `supabase/functions/trigger-search`（持有 `GH_DISPATCH_TOKEN`，60 分鐘冷卻）→

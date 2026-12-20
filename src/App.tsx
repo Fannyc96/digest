@@ -14,6 +14,7 @@ import { Timeline } from './components/Timeline';
 import { Toast } from './components/Toast';
 import { TopBar } from './components/TopBar';
 import { useEvents } from './hooks/useEvents';
+import { useTab } from './hooks/useTab';
 import { applyUpdate, createEvent, deleteEvent, setManualOrder, setStatus, updateEvent } from './lib/api';
 import { overlapsWindow } from './lib/layout';
 import { shiftAnchor, titleFull, titleShort, todayIso, windowOf } from './lib/dates';
@@ -39,8 +40,6 @@ export function App() {
   const today = todayIso();
   const { events, pending, loading, error, reload } = useEvents();
 
-  /** factions＝國民黨派系、dpp＝民進黨派系（兩個分頁完全分開） */
-  const [tab, setTab] = useState<'timeline' | 'review' | 'factions' | 'dpp'>('timeline');
   const [scale, setScale] = useState<Scale>('month');
   const [anchor, setAnchor] = useState(today);
   const [onlyImportant, setOnlyImportant] = useState(false);
@@ -50,6 +49,16 @@ export function App() {
   const [form, setForm] = useState<FormOpen | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [confirmDel, setConfirmDel] = useState<EventRow | null>(null);
+  /** 按瀏覽器上一頁／下一頁時收起面板；填到一半的表單不收，避免內容不見 */
+  const closePanels = useCallback(() => {
+    setPopover(null);
+    setDetailId(null);
+    setList(null);
+    setSearchOpen(false);
+    setConfirmDel(null);
+  }, []);
+  /** factions＝國民黨派系、dpp＝民進黨派系（兩個分頁完全分開），各有自己的網址 */
+  const [tab, setTab] = useTab(closePanels);
   const [busy, setBusy] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
 
