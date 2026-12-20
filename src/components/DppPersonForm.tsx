@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { allTags, factionLook, factionOptions, normalizePerson, splitList, TIER_OPTIONS, type DppPerson, type DppPersonInput, type PersonForm } from '../lib/dpp';
+import { allTags, DPP_COLORS, factionLook, factionOptions, normalizePerson, splitList, TIER_OPTIONS, type DppPerson, type DppPersonInput, type PersonForm } from '../lib/dpp';
 import { Sheet } from './Sheet';
 
 interface Props {
@@ -85,7 +85,7 @@ export function DppPersonForm({ id, initial, people, busy, onSave, onDelete, onC
                   type="button"
                   className="chip fac-faction-chip"
                   aria-pressed={on}
-                  style={on ? { background: look.ink, borderColor: look.ink, color: '#fff' } : { borderColor: look.color }}
+                  style={on ? { background: look.ink, borderColor: look.ink, color: DPP_COLORS.paper } : { borderColor: look.color }}
                   onClick={() => setFaction(v)}
                 >
                   {look.name}

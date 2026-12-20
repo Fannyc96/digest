@@ -17,6 +17,7 @@ import {
   emptyPersonForm,
   eventFormOf,
   factionLook,
+  DPP_COLORS,
   groupByFaction,
   personFormOf,
   searchPeople,
@@ -144,8 +145,8 @@ export function DppPage({ today, onGo, flash }: Props) {
   const personCard = (p: DppPerson, { onClick }: { dragging: boolean; onClick: () => void }) => {
     const f = factionLook(p.faction);
     const chip = p.faction
-      ? { background: f.ink, color: '#fff', border: `1px solid ${f.ink}` }
-      : { background: '#F3F4F5', color: '#656765', border: '1px dashed #A8AAA6' };
+      ? { background: f.ink, color: DPP_COLORS.paper, border: `1px solid ${f.ink}` }
+      : { background: DPP_COLORS.paleBg, color: DPP_COLORS.none.ink, border: `1px dashed ${DPP_COLORS.none.color}` };
     return (
       <button type="button" className="fac-pcard" style={{ background: f.tint }} onClick={onClick}>
         <span className={`fac-pcard-chip${p.faction_auto ? ' is-auto' : ''}`} style={chip}>
@@ -227,7 +228,7 @@ export function DppPage({ today, onGo, flash }: Props) {
                     type="button"
                     className="chip fac-faction-chip"
                     aria-pressed={on}
-                    style={on ? { background: look.ink, borderColor: look.ink, color: '#fff' } : { borderColor: look.color }}
+                    style={on ? { background: look.ink, borderColor: look.ink, color: DPP_COLORS.paper } : { borderColor: look.color }}
                     onClick={() => setFactionFilter(on ? undefined : faction)}
                   >
                     {look.name}（{count}）

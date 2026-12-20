@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { factionLook, personEvents, tierOf, TIER_NAMES, type DppEvent, type DppPerson } from '../lib/dpp';
+import { DPP_COLORS, factionLook, personEvents, tierOf, TIER_NAMES, type DppEvent, type DppPerson } from '../lib/dpp';
 import { DppEventItem } from './DppEventItem';
 import { ChevronLeft } from './Icons';
 
@@ -33,7 +33,7 @@ export function DppPersonView({ person, peopleById, events, onBack, onEditPerson
               <button
                 type="button"
                 className="fac-faction-badge"
-                style={{ background: person.faction ? faction.ink : '#fff', color: person.faction ? '#fff' : '#656765', borderColor: faction.ink }}
+                style={{ background: person.faction ? faction.ink : DPP_COLORS.paper, color: person.faction ? DPP_COLORS.paper : DPP_COLORS.none.ink, borderColor: faction.ink }}
                 onClick={() => onOpenFaction(person.faction || null)}
               >
                 {faction.name} ›

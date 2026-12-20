@@ -169,21 +169,31 @@ export const gapToIndex = (from: number, gap: number) => (gap > from ? gap - 1 :
 // ---------- 派系 ----------
 /** 和賴清德的親疏（使用者的判斷，帶問號＝推測）；沒寫＝不標 */
 export type LaiStance = '親賴？' | '非賴？';
-/** 預設派系：順序＝人物頁的區塊順序（使用者指定），顏色取自 nipponcolors.com */
-export const DPP_FACTIONS: { name: string; color: string; lai?: LaiStance }[] = [
-  { name: '新潮流', color: '#00896C' }, // 青竹
-  { name: '湧言會', color: '#8B81C3', lai: '親賴？' }, // 藤
-  { name: '英系', color: '#33A6B8', lai: '非賴？' }, // 浅葱
-  { name: '正國會', color: '#ED784A', lai: '親賴？' }, // 柿
-  { name: '蘇系', color: '#005CAF', lai: '非賴？' }, // 瑠璃
-  { name: '綠色友誼連線', color: '#90B44B', lai: '親賴？' }, // 鶸萌黄
-  { name: '民主活水', color: '#E16B8C', lai: '親賴？' }, // 紅梅
-  { name: '陳其邁系統', color: '#B47157' }, // 樺
-  { name: '陳亭妃系統', color: '#C1328E', lai: '非賴？' }, // 牡丹
+/**
+ * 預設派系：順序＝人物頁的區塊順序（使用者指定）。
+ * 顏色一律只用 nipponcolors.com 上有的色（使用者決定）：color＝主色、ink＝同色系較深的色（文字、實心標籤底）。
+ * 人物卡底色是主色疊 12% 在胡粉上（網站沒有夠淡的色，所以用透明度，不另外調色）。
+ */
+export const DPP_FACTIONS: { name: string; color: string; ink: string; lai?: LaiStance }[] = [
+  { name: '新潮流', color: '#00896C', ink: '#096148' }, // 青竹／ビロード
+  { name: '湧言會', color: '#8B81C3', ink: '#70649A', lai: '親賴？' }, // 藤／二藍
+  { name: '英系', color: '#33A6B8', ink: '#336774', lai: '非賴？' }, // 浅葱／錆御納戸
+  { name: '正國會', color: '#ED784A', ink: '#9A5034', lai: '親賴？' }, // 纁／弁柄
+  { name: '蘇系', color: '#005CAF', ink: '#0B346E', lai: '非賴？' }, // 瑠璃／瑠璃紺
+  { name: '綠色友誼連線', color: '#90B44B', ink: '#5B622E', lai: '親賴？' }, // 鶸萌黄／海松
+  { name: '民主活水', color: '#E16B8C', ink: '#8E354A', lai: '親賴？' }, // 紅梅／蘇芳
+  { name: '陳其邁系統', color: '#B47157', ink: '#724938' }, // 唐茶／百塩茶
+  { name: '陳亭妃系統', color: '#C1328E', ink: '#6D2E5B', lai: '非賴？' }, // 牡丹／蒲葡
 ];
 export const NO_FACTION = '無派系／不明';
-const OTHER_FACTION_COLOR = '#77969A';
-const NO_FACTION_COLOR = '#A8AAA6';
+/** 其他顏色（也都取自 nipponcolors.com） */
+export const DPP_COLORS = {
+  other: { color: '#77969A', ink: '#566C73' }, // 深川鼠／藍鼠：表單自訂的新派系
+  none: { color: '#BDC0BA', ink: '#656765' }, // 白鼠／鈍：無派系
+  paper: '#FFFFFB', // 胡粉：卡片底、實心標籤上的字
+  paleBg: '#FCFAF2', // 白練：無派系標籤底
+};
+const TINT_ALPHA = 0.12;
 
 /** 顏色混合：t＝0 原色、1＝target */
 export function mixHex(hex: string, target: string, t: number): string {
@@ -193,24 +203,31 @@ export function mixHex(hex: string, target: string, t: number): string {
   return '#' + a.map((x, i) => Math.round(x + (b[i] - x) * t).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
+/** 主色疊一層透明在胡粉上（CSS background 值） */
+function tintOf(hex: string): string {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const layer = `rgba(${r}, ${g}, ${b}, ${TINT_ALPHA})`;
+  return `linear-gradient(${layer}, ${layer}), ${DPP_COLORS.paper}`;
+}
+
 export interface FactionLook {
   name: string;
   color: string;
-  /** 文字與標籤底（比 color 深） */
+  /** 文字與實心標籤底（比 color 深） */
   ink: string;
-  /** 人物卡底色 */
+  /** 人物卡底色（CSS background 值） */
   tint: string;
   lai?: LaiStance;
 }
-/** 預設派系用自己的顏色，其他自訂派系用主色，無派系用灰 */
+/** 預設派系用自己的顏色，其他自訂派系用深川鼠，無派系用灰 */
 export function factionLook(name: string | null): FactionLook {
   const known = name ? DPP_FACTIONS.find((f) => f.name === name) : undefined;
-  const color = known?.color ?? (name ? OTHER_FACTION_COLOR : NO_FACTION_COLOR);
+  const c = known ?? (name ? DPP_COLORS.other : DPP_COLORS.none);
   return {
     name: name || NO_FACTION,
-    color,
-    ink: mixHex(color, '#000000', 0.35),
-    tint: name ? mixHex(color, '#FFFFFF', 0.88) : '#FFFFFF',
+    color: c.color,
+    ink: c.ink,
+    tint: name ? tintOf(c.color) : DPP_COLORS.paper,
     lai: known?.lai,
   };
 }

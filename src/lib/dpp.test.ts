@@ -135,7 +135,9 @@ describe('派系', () => {
     expect(factionLook('陳亭妃系統').lai).toBe('非賴？');
     expect(factionLook('新潮流').lai).toBeUndefined();
     expect(factionLook('新潮流').color).toBe('#00896C');
-    expect(factionLook(null)).toMatchObject({ name: '無派系／不明', tint: '#FFFFFF' });
+    expect(factionLook(null)).toMatchObject({ name: '無派系／不明', tint: '#FFFFFB' });
+    expect(factionLook('新潮流').ink).toBe('#096148');
+    expect(factionLook('新潮流').tint).toContain('rgba(0, 137, 108, 0.12)');
     expect(mixHex('#000000', '#FFFFFF', 0.5)).toBe('#808080');
   });
   it('dropSpot：拖到另一組的卡左半＝插在前面；放回原位＝null', () => {
