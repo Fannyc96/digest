@@ -11,7 +11,7 @@ interface Route {
 
 /** vite.config.ts 也用這份清單，替每一頁各產生一個 index.html（GitHub Pages 直接開網址才不會 404） */
 export const ROUTES: Route[] = [
-  { tab: 'timeline', slug: '', title: '未來事件' },
+  { tab: 'timeline', slug: '', title: 'digest' },
   { tab: 'factions', slug: 'kmt', title: '國民黨派系' },
   { tab: 'dpp', slug: 'dpp', title: '民進黨派系' },
 ];
