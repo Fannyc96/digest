@@ -1,7 +1,7 @@
 # 未來事件追蹤 — 給 Claude 的專案說明
 
 把國際、兩岸、國防、經貿等未來事件，依分類排在時間軸上。手機優先。
-網址：https://fannyc96.github.io/events/
+網址：https://fannyc96.github.io/digest/（repo 2026-12-20 由 `events` 改名為 `digest`，舊網址失效）
 
 ## 規格出處（以這些為準）
 - `SPEC.md`：所有需求。**開頭有 2026-11-21 的變更：不需要登入、沒有管理者，任何人都能新增／編輯／刪除／審核。**
@@ -13,7 +13,7 @@
 ## 指令
 ```bash
 npm install
-npm run dev      # http://localhost:5173/events/（需要 .env.local）
+npm run dev      # http://localhost:5173/digest/（需要 .env.local）
 npm test         # Vitest 單元測試
 npm run build    # tsc 型別檢查 + vite build → dist/
 npm run search:export   # 自動搜尋用（需要 Node 22+、SUPABASE_URL、SUPABASE_SERVICE_ROLE_KEY）
@@ -22,10 +22,10 @@ npm run search:import   # 另需 TODAY=YYYY-MM-DD
 
 ## 技術與架構
 - Vite + React 18 + TypeScript（strict），不用路由套件、不用狀態管理套件。`App.tsx` 用 `useState` 管所有畫面狀態。
-- **網址**：時間軸 `/events/`、國民黨 `/events/kmt/`、民進黨 `/events/dpp/`（待審核、人物頁、派系頁沒有自己的網址）。清單只寫在 `src/lib/routes.ts`；`useTab` 用 History API 同步網址與分頁標題；`vite.config.ts` 的 `pagePerRoute` 在 build 時替每頁各產生一個 `index.html`，直接開網址才不會 404。
+- **網址**：時間軸 `/digest/`、國民黨 `/digest/kmt/`、民進黨 `/digest/dpp/`（待審核、人物頁、派系頁沒有自己的網址）。清單只寫在 `src/lib/routes.ts`；`useTab` 用 History API 同步網址與分頁標題；`vite.config.ts` 的 `pagePerRoute` 在 build 時替每頁各產生一個 `index.html`，直接開網址才不會 404。
 - **圖示**：`public/favicon.png`（瀏覽器分頁，透明底）、`public/apple-touch-icon.png`（手機主畫面，深色底 紺 #0F2540）。原圖是 Flaticon 的 round-table（1535032）。
 - Supabase：前端只用 anon key，權限全靠 RLS。`src/lib/api.ts` 是唯一碰資料庫的地方；寫入成功後呼叫 `reload()` 重抓全部資料（不做樂觀更新）。
-- 部署：push 到 `main` → `.github/workflows/deploy.yml`（測試 → build → GitHub Pages）。Vite `base` 是 `/events/`。
+- 部署：push 到 `main` → `.github/workflows/deploy.yml`（測試 → build → GitHub Pages）。Vite `base` 在 Actions 上自動取 repo 名稱（`GITHUB_REPOSITORY`），本機預設 `/digest/`。repo 再改名：Rename → 手動執行 Deploy workflow → 更新 Supabase Edge Function Secret `GH_REPO`。
 - 自動搜尋流程：待審核頁「立即搜尋」→ Supabase Edge Function `supabase/functions/trigger-search`（持有 `GH_DISPATCH_TOKEN`，60 分鐘冷卻）→
   `.github/workflows/auto-search.yml`（三段）：`prepare` 匯出既有事件 → `search` 是 6 個分類的 matrix（各自一個 claude-code-action，`--model sonnet`，訂閱 token，
   只允許 WebSearch/WebFetch/Read/Write/Edit，最多同時 3 個，一個失敗不影響其他）各產生 `candidates.json` → `import` 合併所有分類，用 `src/lib/candidates.ts` 驗證＋去重後寫入 `pending`。

@@ -25,9 +25,13 @@ function pagePerRoute(): Plugin {
   };
 }
 
-// GitHub Pages 網址是 https://fannyc96.github.io/events/，所以 base 要是 /events/
+// GitHub Pages 的網址是 https://fannyc96.github.io/<repo 名稱>/，base 要跟它一樣。
+// GitHub Actions 會給 GITHUB_REPOSITORY（帳號/repo），所以 repo 改名後重新部署就好，不用改這裡；本機用預設值
+const repo = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? 'digest';
+const base = repo.endsWith('.github.io') ? '/' : `/${repo}/`;
+
 export default defineConfig({
-  base: '/events/',
+  base,
   plugins: [react(), pagePerRoute()],
   test: {
     environment: 'node',
